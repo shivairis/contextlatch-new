@@ -69,7 +69,7 @@ from .storage import InMemorySessionStore, SQLiteSessionStore
 # Advanced modules
 from .webauthn import (
     WebAuthnManager,
-    WebAuthnCredential,
+    RegisteredCredential as WebAuthnCredential,
     register_webauthn_credential,
     authenticate_webauthn_credential,
 )

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f7fa"><title>Verify sign-in · SessionLock</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body class="login-page">
+  <main class="login-shell">
+    <section class="login-story">
+      <a class="brand brand-light" href="/" aria-label="SessionLock home"><span class="brand-mark">S</span><span>Session<span class="brand-weight">Lock</span></span></a>
+      <div class="story-copy">
+        <div class="eyebrow eyebrow-light"><span class="eyebrow-dot"></span> MULTI-FACTOR SIGN-IN</div>
+        <h1>Confirm your<br>identity. <span>Then</span><br>start a session.</h1>
+        <p>The request baseline is captured only after both password and authenticator verification succeed.</p>
+      </div>
+      <div class="flow-card">
+        <div class="flow-heading"><span>SIGN-IN CHECK</span><span class="flow-demo">LOCAL DEMO</span></div>
+        <div class="flow-step"><span class="flow-index">01</span><div><strong>Password accepted</strong><small>First factor checked by the Flask app</small></div><span class="flow-check">✓</span></div>
+        <div class="flow-line"></div>
+        <div class="flow-step"><span class="flow-index">02</span><div><strong>Authenticator code</strong><small>Second factor checked by the backend</small></div><span class="flow-check">02</span></div>
+        <div class="flow-line"></div>
+        <div class="flow-step"><span class="flow-index">03</span><div><strong>Capture request baseline</strong><small>SessionLock starts checking protected requests</small></div><span class="flow-check">03</span></div>
+      </div>
+      <div class="story-footer"><span>SESSIONLOCK PROTOTYPE</span><span>LOCAL ENVIRONMENT · DEMO DATA</span></div>
+    </section>
+    <section class="login-panel">
+      <div class="login-mobile-brand"><a class="brand" href="/"><span class="brand-mark">S</span><span>Session<span class="brand-weight">Lock</span></span></a></div>
+      <div class="login-form-wrap">
+        <div class="login-kicker">SECOND FACTOR</div>
+        <h2>Verify your sign-in</h2>
+        <p class="login-subtitle">Enter the current six-digit code from your authenticator app.</p>
+        {% if error %}<div class="form-error" role="alert">{{ error }}</div>{% endif %}
+        <form method="post" class="login-form" action="{{ url_for('verify_login') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label for="code">Authenticator code</label>
+          <div class="input-wrap"><span class="input-icon">⌑</span><input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required autofocus></div>
+          <button class="button button-primary login-submit" type="submit">Verify and start session <span>→</span></button>
+        </form>
+        <div class="login-assurance"><span class="lock-icon">▣</span> The code is validated by Flask, cannot be reused, and is never written to the event log.</div>
+        <p class="login-subtitle" style="margin-top:20px"><a href="{{ url_for('login') }}">Return to sign-in</a></p>
+      </div>
+      <footer class="login-footer"><span>© SessionLock · Prototype</span><span>Designed for local evaluation</span></footer>
+    </section>
+  </main>
+</body>
+</html>

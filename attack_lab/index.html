@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ContextLatch · Connected Attack Lab</title>
+<style>
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e5edf5;background:#0b1420;color-scheme:dark;--muted:#9aabba;--line:#263648;--accent:#5de0c0;--blue:#8eb8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -15%,#17334a 0,transparent 48%),#0b1420;min-height:100vh}
+header{position:relative;overflow:hidden;background:linear-gradient(112deg,#0d2130 0%,#102b3d 58%,#12372f 100%);border-bottom:1px solid #2b4855;color:#fff;padding:34px max(24px,calc((100vw - 1220px)/2))}
+header:after{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(90deg,transparent,#000);pointer-events:none}
+header>*{position:relative;z-index:1}header p{color:#bdcbd5;max-width:850px;line-height:1.6}.label{font-size:10px;letter-spacing:.17em;font-weight:800;color:var(--accent)}
+h1{margin:9px 0;font-size:34px;letter-spacing:-.04em}.header-row{display:flex;justify-content:space-between;align-items:flex-start;gap:25px}.header-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.live-indicator{display:inline-flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid #406052;border-radius:999px;background:#102b27;color:#c6f7e9;font-size:11px;font-weight:700;white-space:nowrap}.live-indicator i{width:7px;height:7px;border-radius:50%;background:#63e1ae;box-shadow:0 0 12px #63e1ae;animation:pulse 1.8s infinite}
+main{max-width:1220px;margin:25px auto;padding:0 24px}.panel{background:linear-gradient(145deg,#111e2c,#101a27);padding:22px;border:1px solid var(--line);border-radius:15px;margin:16px 0;box-shadow:0 12px 36px #0002;animation:rise .5s both}
+.panel:nth-of-type(2){animation-delay:.06s}.panel:nth-of-type(3){animation-delay:.12s}.panel h2{margin:8px 0 5px;letter-spacing:-.02em}.note{color:var(--muted);line-height:1.55;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:10px;margin-top:16px}
+button,.link-button{font:inherit;text-decoration:none;text-align:left;padding:13px 15px;border:1px solid #304357;border-radius:10px;background:#152334;color:#e1ebf3;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;justify-content:space-between;gap:10px;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
+button:hover,.link-button:hover{transform:translateY(-2px);border-color:#58b9a2;background:#182c3d;box-shadow:0 8px 24px #02080d70}button:focus-visible,.link-button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button:disabled{opacity:.55;cursor:wait;transform:none}.primary{background:#126e63;color:#f0fffa;border-color:#32aa96}.primary:hover{background:#168375}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:15px 0}
+fieldset{border:1px solid var(--line);border-radius:11px;padding:14px;background:#0e1925}legend{padding:0 5px;font-weight:750;font-size:13px;color:#dce7ef}
+.checks{display:grid;gap:10px}.checks label,.field{display:flex;align-items:center;gap:9px;font-size:13px;color:#c7d3dd}.checks input{accent-color:#36c3a6;width:15px;height:15px}
+.field{justify-content:space-between;margin:11px 0}.field select{min-width:125px;padding:8px;border:1px solid #34485a;border-radius:7px;background:#142233;color:#e5edf5}
+.result{display:none}.result.visible{display:block;animation:result-in .42s cubic-bezier(.2,.8,.2,1) both}.decision{font-size:25px;font-weight:850;margin:8px 0;letter-spacing:-.025em}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin:15px 0}
+.meta div{background:#0d1925;border:1px solid #233448;padding:12px;border-radius:9px;overflow-wrap:anywhere;transition:border-color .2s}.meta div:hover{border-color:#3a776c}
+.meta b{display:block;font-size:9px;letter-spacing:.11em;color:#8da2b4;margin-bottom:6px}
+.warning{padding:13px;border:1px solid #644b2d;border-left:3px solid #e9b65e;background:#231d15;border-radius:8px;color:#f4d9a8;line-height:1.5}
+.table-wrap{overflow:auto;border:1px solid #263648;border-radius:10px;margin:12px 0}table{border-collapse:collapse;width:100%;font-size:12px;min-width:660px}th,td{text-align:left;padding:11px;border-bottom:1px solid #223143;vertical-align:top}
+th{font-size:9px;letter-spacing:.1em;color:#9aabba;background:#142130}tbody tr{animation:row-in .25s both}tbody tr:hover{background:#142333}td code{color:#b4d2ff}.delta-changed{color:#ffce7b;font-weight:750}.delta-match{color:#78dbb1;font-weight:700}.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.history-list{display:grid;gap:8px}.history-item{display:grid;grid-template-columns:minmax(150px,1.3fr) repeat(3,minmax(100px,.6fr));gap:10px;align-items:center;padding:11px 12px;border:1px solid #263648;border-radius:9px;background:#0d1925;font-size:12px}.history-item small{display:block;color:var(--muted);margin-top:3px}.history-empty{color:var(--muted);font-size:13px}
+footer{margin:25px 0;color:#778a9a;font-size:11px;line-height:1.6}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes result-in{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes row-in{from{opacity:0;transform:translateX(-5px)}to{opacity:1;transform:translateX(0)}}@keyframes pulse{50%{opacity:.45;box-shadow:0 0 3px #63e1ae}}
+@media(max-width:700px){header{padding:24px 18px}.header-row{display:block}h1{font-size:28px}.live-indicator{margin-top:13px}main{padding:0 13px}.panel{padding:16px}.history-item{grid-template-columns:1fr 1fr}.history-item>span:first-child{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-row"><div><div class="label">CONTEXTLATCH / CONTROLLED SECURITY EXERCISE</div>
+  <h1>Attack-path simulator</h1>
+  <p>Each run sends a synthetic context through the same deterministic policy and ML scorers used by the signed-in main console. The middleware evaluates it in an isolated test session. No external target, real IP, real attack, or live console-session change is involved.</p>
+  </div><span class="live-indicator"><i></i> ISOLATED TEST MODE</span></div>
+  <div class="header-actions">
+    <a class="link-button primary" href="/">Return to main console <span aria-hidden="true">→</span></a>
+    <a class="link-button" href="/model">Open live model page <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+<main>
+  <section class="panel">
+    <div class="label">PREBUILT CONTROL-PATH DEMOS</div>
+    <h2>Click a scenario to run it against the main console policy</h2>
+    <p class="note">These are controlled test cases, not real attacks. Enforcement applies to the isolated demo route only; it cannot invalidate your actual sign-in.</p>
+    <div class="grid" id="presets">
+      <button type="button" data-scenario="normal">Baseline / no drift <span>Run case ↗</span></button>
+      <button type="button" data-scenario="browser_change">Browser family changes <span>Run case ↗</span></button>
+      <button type="button" data-scenario="http_transport">Transport changes (HTTP / HTTPS) <span>Run case ↗</span></button>
+      <button type="button" data-scenario="network_change">Untrusted synthetic IP changes <span>Run case ↗</span></button>
+      <button type="button" data-scenario="validated_proxy">Synthetic trusted-proxy control path <span>Run case ↗</span></button>
+      <button type="button" data-scenario="missing_evidence">Required browser evidence missing <span>Run case ↗</span></button>
+      <button type="button" data-scenario="stale_evidence">IP evidence is stale <span>Run case ↗</span></button>
+      <button type="button" data-scenario="lookup_unavailable">Required lookup unavailable <span>Run case ↗</span></button>
+      <button type="button" data-scenario="lookup_stale">Required lookup is stale <span>Run case ↗</span></button>
+      <button type="button" data-scenario="weak_signal_revoke">Weak signals at revoke threshold <span>Run case ↗</span></button>
+      <button type="button" data-scenario="revoke_threshold">Validated drift at revoke threshold <span>Run case ↗</span></button>
+      <button type="button" data-scenario="forwarded_spoof">Untrusted forwarded-IP header <span>Run case ↗</span></button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="label">CUSTOM CONTROLLED SCENARIO</div>
+    <h2>Choose signals, evidence quality, and route sensitivity</h2>
+    <div class="controls">
+      <fieldset><legend>Signals to change</legend><div class="checks">
+        <label><input type="checkbox" name="changed" value="ip"> IP (synthetic TEST-NET address)</label>
+        <label><input type="checkbox" name="changed" value="browser"> Browser family</label>
+        <label><input type="checkbox" name="changed" value="operating_system"> Operating system</label>
+        <label><input type="checkbox" name="changed" value="transport"> HTTPS / HTTP</label>
+        <label><input type="checkbox" name="changed" value="client_sensor"> Client sensor present</label>
+      </div></fieldset>
+      <fieldset><legend>Evidence state</legend><div class="checks">
+        <label><input type="checkbox" name="missing" value="browser"> Browser unavailable</label>
+        <label><input type="checkbox" name="stale" value="ip"> IP evidence stale</label>
+      </div>
+      <label class="field">Changed IP evidence
+        <select id="ipEvidence"><option value="unvalidated">Untrusted / client-asserted</option><option value="validated">Validated synthetic proxy</option></select>
+      </label>
+      <label class="field">Required lookup
+        <select id="lookup"><option value="not_used">Not required</option><option value="fresh">Fresh placeholder</option><option value="unavailable">Unavailable</option><option value="stale">Stale</option></select>
+      </label></fieldset>
+      <fieldset><legend>Protected action</legend>
+        <label class="field">Sensitivity
+          <select id="sensitivity"><option>critical</option><option>high</option><option>normal</option><option>low</option></select>
+        </label>
+        <label class="field">HTTP method
+          <select id="method"><option>POST</option><option>PUT</option><option>DELETE</option><option>GET</option></select>
+        </label>
+        <button type="button" class="primary" id="runCustom">Run controlled scenario <span>→</span></button>
+      </fieldset>
+    </div>
+    <p class="note">An IP value shown here is a documentation-range fixture, not a real visitor address. The lookup value is a placeholder, not a country estimate. Only the selected inputs are sent; synthetic samples are never added to the per-account training history.</p>
+  </section>
+
+  <section class="panel result" id="result" aria-live="polite">
+    <div class="label">MAIN-CONSOLE POLICY + MODEL RESPONSE · CONTROLLED INPUT</div>
+    <div id="title" class="decision">Waiting for a scenario</div>
+    <div class="meta" id="summary"></div>
+    <div class="warning" id="warning">This demo does not change or revoke your signed-in console session.</div>
+    <h3>What changed · evaluated baseline versus simulated request</h3>
+    <p class="note">These values are returned by the middleware evaluation. IP values remain masked; the fixture is synthetic.</p>
+    <div class="table-wrap"><table><thead><tr><th>Signal</th><th>Baseline</th><th>Simulated value</th><th>Drift</th><th>Evidence</th></tr></thead><tbody id="evidence"></tbody></table></div>
+    <h3>Model outputs from the main console</h3><div class="meta" id="models"></div>
+    <h3>Recent runs for this signed-in account</h3><div class="history-list" id="history"><div class="history-empty">Loading controlled run history…</div></div>
+    <div class="links"><a class="link-button primary" href="/">See enforcement on the main overview <span>→</span></a><a class="link-button" href="/model">Inspect model output and run history <span>→</span></a></div>
+  </section>
+  <footer>ContextLatch · Controlled scenario runner · Synthetic scenarios only</footer>
+</main>
+<script nonce="__CSP_NONCE__">
+const presets={
+  normal:{sensitivity:"normal",method:"GET"},
+  browser_change:{changed_signals:["browser"],sensitivity:"high",method:"POST"},
+  http_transport:{changed_signals:["transport"],sensitivity:"high",method:"POST"},
+  network_change:{changed_signals:["ip"],ip_evidence:"unvalidated",sensitivity:"high",method:"POST"},
+  validated_proxy:{changed_signals:["ip"],ip_evidence:"validated",sensitivity:"high",method:"POST"},
+  missing_evidence:{missing_signals:["browser"],sensitivity:"critical",method:"POST"},
+  stale_evidence:{stale_signals:["ip"],sensitivity:"critical",method:"POST"},
+  lookup_unavailable:{country_lookup:"unavailable",sensitivity:"critical",method:"POST"},
+  lookup_stale:{country_lookup:"stale",sensitivity:"critical",method:"POST"},
+  weak_signal_revoke:{changed_signals:["ip","browser","transport"],ip_evidence:"unvalidated",sensitivity:"high",method:"POST"},
+  revoke_threshold:{changed_signals:["ip","browser","transport"],ip_evidence:"validated",sensitivity:"high",method:"POST"},
+  forwarded_spoof:{sensitivity:"normal",method:"GET"}
+};
+const result=document.getElementById("result");
+const buttons=[...document.querySelectorAll("button[data-scenario]")];
+let runHistory=[];
+function cell(value){const node=document.createElement("td");node.textContent=value==null?"—":String(value);return node}
+function card(label,value){const box=document.createElement("div");const title=document.createElement("b");title.textContent=label;box.append(title,document.createTextNode(String(value)));return box}
+function showFailure(message){result.classList.add("visible");document.getElementById("title").textContent="Scenario could not run";document.getElementById("summary").replaceChildren(card("REQUEST ERROR",message));document.getElementById("evidence").replaceChildren();document.getElementById("models").replaceChildren();result.scrollIntoView({behavior:"smooth"})}
+function renderHistory(runs){runHistory=runs.slice(0,10);const host=document.getElementById("history");host.replaceChildren();if(!runHistory.length){const empty=document.createElement("div");empty.className="history-empty";empty.textContent="No runs yet. Run a preset or custom scenario to create the first result.";host.append(empty);return}for(const run of runHistory){const row=document.createElement("div");row.className="history-item";const name=document.createElement("span");name.textContent=run.title||run.scenario||"Controlled scenario";const time=document.createElement("small");time.textContent=run.created_at?new Date(Number(run.created_at)*1000).toLocaleString():"";name.append(time);const decision=document.createElement("strong");decision.textContent=`${run.decision||"—"} → ${run.enforcement||run.decision||"—"}`;const status=document.createElement("span");status.textContent=`HTTP ${run.http_status??"—"}`;const route=document.createElement("span");route.textContent=run.route_ran===true?"Fixture route ran":"Fixture route blocked";row.append(name,decision,status,route);host.append(row)}}
+async function loadHistory(){try{const response=await fetch("/api/demo/attack-scenarios",{credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"}});const payload=await response.json();if(!response.ok)throw new Error(typeof payload.detail==="string"?payload.detail:"Could not load run history.");renderHistory(payload.runs||[]);return payload.csrf_token}catch(error){renderHistory([]);throw error}}
+async function csrfToken(){const token=await loadHistory();if(!token)throw new Error("Sign in to the main ContextLatch console first.");return token}
+async function runScenario(scenario,overrides={}){
+  buttons.forEach(button=>button.disabled=true);
+  const custom=document.getElementById("runCustom");custom.disabled=true;
+  result.classList.add("visible");result.setAttribute("aria-busy","true");document.getElementById("title").textContent="Running synthetic request…";
+  document.getElementById("summary").replaceChildren(card("STATUS","Sending controlled inputs through the main console's shared policy and model scorers."));
+  try{
+    const csrf=await csrfToken();
+    const payload={scenario,...(presets[scenario]||{}),...overrides};
+    const response=await fetch("/api/demo/attack-scenarios",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json","Accept":"application/json","X-CSRF-Token":csrf},body:JSON.stringify(payload)});
+    const data=await response.json();if(!response.ok)throw new Error(typeof data.detail==="string"?data.detail:"The main console rejected this scenario.");
+    document.getElementById("title").textContent=`${data.enforcement} · ${data.title}`;
+    document.getElementById("summary").replaceChildren(
+      card("POLICY DECISION",data.decision),card("ENFORCEMENT",data.enforcement),
+      card("SIMULATED HTTP",data.http_status),card("PROTECTED ROUTE",data.route_ran?"RAN":"BLOCKED"),
+      card("DRIFT SCORE",Number(data.policy_score).toFixed(2)),
+      card("CHANGED SIGNALS",(data.changed_signals||[]).join(", ")||"None"),
+      card("REASONS",(data.reason_codes||[]).join(", ")||"No escalation reason")
+    );
+    document.getElementById("warning").textContent=data.warning;
+    const evidence=document.getElementById("evidence");evidence.replaceChildren();
+    for(const item of data.signal_deltas||[]){const row=document.createElement("tr");const drift=cell(item.changed?"CHANGED":"MATCH");drift.className=item.changed?"delta-changed":"delta-match";for(const value of [item.name,item.before,item.after,drift,`${item.source||"unknown"} · ${item.freshness||"unknown"} · weight ${(Number(item.weight||0)*100).toFixed(0)}%`]){if(value===drift)row.append(value);else row.append(cell(value))}evidence.append(row)}
+    if(!evidence.children.length){const row=document.createElement("tr");const empty=cell("No configured signals were available for comparison.");empty.colSpan=5;row.append(empty);evidence.append(row)}
+    const live=data.live_model||{},dataset=data.dataset_model||{};
+    const liveRanks=live.detector_percentiles||{};
+    const newContext=dataset.new_context||{};
+    const changedFeatures=Object.entries(newContext).map(([name,value])=>`${name.replaceAll("_"," ")}: ${value===true?"new":value===false?"known":value==null?"unknown":String(value)}`).join(" · ")||"Feature explanation unavailable";
+    document.getElementById("models").replaceChildren(
+      card("LIVE IF + LOF",live.percentile==null?`${live.status||"not scored"} · ${live.sample_count||0}/${live.minimum_samples||"—"} profile samples`:`${Number(live.percentile).toFixed(1)}th percentile · ${live.anomalous?"flagged for review":"not flagged"}`),
+      card("ISOLATION FOREST",liveRanks.isolation_forest==null?"not scored":`${Number(liveRanks.isolation_forest).toFixed(1)}th percentile`),
+      card("LOCAL OUTLIER FACTOR",liveRanks.local_outlier_factor==null?"not scored":`${Number(liveRanks.local_outlier_factor).toFixed(1)}th percentile`),
+      card("IAM-UEBA PROXY MODEL",dataset.score==null?`${dataset.status||"unavailable"}`:`${(Number(dataset.score)*100).toFixed(1)} / 100 · ${dataset.reference_threshold_exceeded?"reference crossed":"below reference"}`),
+      card("IAM-UEBA CONTEXT FEATURES",changedFeatures),
+      card("MODEL ACTION GUARD",data.model_hold?"Sensitive-write hold simulated":"No model-triggered hold"),
+      card("TRAINING DATA", "Scenario input scored only; not added to model observations")
+    );
+    renderHistory([data,...runHistory.filter(run=>run.run_id!==data.run_id)]);
+    result.scrollIntoView({behavior:"smooth"});
+  }catch(error){showFailure(error.message||"Unexpected request error.")}
+  finally{result.removeAttribute("aria-busy");buttons.forEach(button=>button.disabled=false);custom.disabled=false}
+}
+buttons.forEach(button=>button.addEventListener("click",()=>void runScenario(button.dataset.scenario)));
+document.getElementById("runCustom").addEventListener("click",()=>{
+  const changed=[...document.querySelectorAll('input[name="changed"]:checked')].map(item=>item.value);
+  const missing=[...document.querySelectorAll('input[name="missing"]:checked')].map(item=>item.value);
+  const stale=[...document.querySelectorAll('input[name="stale"]:checked')].map(item=>item.value);
+  void runScenario("custom",{changed_signals:changed,missing_signals:missing,stale_signals:stale,ip_evidence:document.getElementById("ipEvidence").value,country_lookup:document.getElementById("lookup").value,sensitivity:document.getElementById("sensitivity").value,method:document.getElementById("method").value});
+});
+document.querySelectorAll('input[name="changed"],input[name="missing"],input[name="stale"]').forEach(input=>input.addEventListener("change",()=>{
+  const groups=["changed","missing","stale"];
+  for(const name of groups){const conflicts=groups.filter(other=>other!==name);document.querySelectorAll(`input[name="${name}"]`).forEach(control=>{control.disabled=conflicts.some(other=>document.querySelector(`input[name="${other}"][value="${control.value}"]:checked`))})}
+}));
+void loadHistory().catch(error=>showFailure(error.message||"Sign in to the main console before running a connected simulation."));
+</script>
+</body>
+</html>

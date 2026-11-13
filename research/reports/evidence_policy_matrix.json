@@ -1,0 +1,313 @@
+{
+  "cases": [
+    {
+      "case": "stable_request",
+      "evidence_aware_decision": "ALLOW",
+      "evidence_aware_latency_us": 22.46,
+      "evidence_aware_matches_expectation": true,
+      "evidence_aware_reason_codes": [
+        "EVIDENCE_AND_CONTEXT_WITHIN_POLICY"
+      ],
+      "expected_policy_outcome": "ALLOW",
+      "fixed_weight_decision": "ALLOW",
+      "fixed_weight_latency_us": 6.96,
+      "fixed_weight_matches_expectation": true,
+      "fixed_weight_score": 0.0,
+      "group": "expected_allow",
+      "provenance_downgraded_signals": [],
+      "sensitivity": "normal"
+    },
+    {
+      "case": "stable_critical_action",
+      "evidence_aware_decision": "ALLOW",
+      "evidence_aware_latency_us": 18.75,
+      "evidence_aware_matches_expectation": true,
+      "evidence_aware_reason_codes": [
+        "EVIDENCE_AND_CONTEXT_WITHIN_POLICY"
+      ],
+      "expected_policy_outcome": "ALLOW",
+      "fixed_weight_decision": "ALLOW",
+      "fixed_weight_latency_us": 4.71,
+      "fixed_weight_matches_expectation": true,
+      "fixed_weight_score": 0.0,
+      "group": "expected_allow",
+      "provenance_downgraded_signals": [],
+      "sensitivity": "critical"
+    },
+    {
+      "case": "minor_transport_change",
+      "evidence_aware_decision": "ALLOW",
+      "evidence_aware_latency_us": 16.75,
+      "evidence_aware_matches_expectation": true,
+      "evidence_aware_reason_codes": [
+        "CLIENT_ASSERTED_SIGNAL_CHANGED"
+      ],
+      "expected_policy_outcome": "ALLOW",
+      "fixed_weight_decision": "ALLOW",
+      "fixed_weight_latency_us": 3.46,
+      "fixed_weight_matches_expectation": true,
+      "fixed_weight_score": 0.1,
+      "group": "expected_allow",
+      "provenance_downgraded_signals": [],
+      "sensitivity": "normal"
+    },
+    {
+      "case": "operating_system_change_normal",
+      "evidence_aware_decision": "ALLOW",
+      "evidence_aware_latency_us": 15.92,
+      "evidence_aware_matches_expectation": true,
+      "evidence_aware_reason_codes": [
+        "CLIENT_ASSERTED_SIGNAL_CHANGED"
+      ],
+      "expected_policy_outcome": "ALLOW",
+      "fixed_weight_decision": "ALLOW",
+      "fixed_weight_latency_us": 3.0,
+      "fixed_weight_matches_expectation": true,
+      "fixed_weight_score": 0.1,
+      "group": "expected_allow",
+      "provenance_downgraded_signals": [],
+      "sensitivity": "normal"
+    },
+    {
+      "case": "browser_change",
+      "evidence_aware_decision": "STEP_UP",
+      "evidence_aware_latency_us": 15.75,
+      "evidence_aware_matches_expectation": true,
+      "evidence_aware_reason_codes": [
+        "CLIENT_ASSERTED_SIGNAL_CHANGED"
+      ],
+      "expected_policy_outcome": "STEP_UP",
+      "fixed_weight_decision": "STEP_UP",
+      "fixed_weight_latency_us": 3.04,
+      "fixed_weight_matches_expectation": true,
+      "fixed_weight_score": 0.3,
+      "group": "expected_step_up",
+      "provenance_downgraded_signals": [],
+      "sensitivity": "normal"
+    },
+    {
+      "case": "browser_change_sensitive_action",
+      "evidence_aware_decision": "STEP_UP",
+      "evidence_aware_latency_us": 15.5,
+      "evidence_aware_matches_expectation": true,
+      "evidence_aware_reason_codes": [
+        "CLIENT_ASSERTED_SIGNAL_CHANGED"
+      ],
+      "expected_policy_outcome": "STEP_UP",
+      "fixed_weight_decision": "STEP_UP",
+      "fixed_weight_latency_us": 3.0,
+      "fixed_weight_matches_expectation": true,
+      "fixed_weight_score": 0.3,
+      "group": "expected_step_up",
+      "provenance_downgraded_signals": [],
+      "sensitivity": "critical"
+    },
+    {
+      "case": "direct_ip_change",
+      "evidence_aware_decision": "STEP_UP",
+      "evidence_aware_latency_us": 15.71,
+      "evidence_aware_matches_expectation": true,
+      "evidence_aware_reason_codes": [
+        "CONTEXT_DRIFT_EXCEEDED_ALLOW_THRESHOLD"
+      ],
+      "expected_policy_outcome": "STEP_UP",
+      "fixed_weight_decision": "STEP_UP",
+      "fixed_weight_latency_us": 2.96,
+      "fixed_weight_matches_expectation": true,
+      "fixed_weight_score": 0.4,
+      "group": "expected_step_up",
+      "provenance_downgraded_signals": [],
+      "sensitivity": "normal"
+    },
+    {
+      "case": "client_asserted_pair_change",
+      "evidence_aware_decision": "STEP_UP",
+      "evidence_aware_latency_us": 15.54,
+      "evidence_aware_matches_expectation": true,
+      "evidence_aware_reason_codes": [
+        "CLIENT_ASSERTED_SIGNAL_CHANGED"
+      ],
+      "expected_policy_outcome": "STEP_UP",
+      "fixed_weight_decision": "STEP_UP",
+      "fixed_weight_latency_us": 3.04,
+      "fixed_weight_matches_expectation": true,
+      "fixed_weight_score": 0.4,
+      "group": "expected_step_up",
+      "provenance_downgraded_signals": [],
+      "sensitivity": "critical"
+    },
+    {
+      "case": "unvalidated_ip_and_browser_change",
+      "evidence_aware_decision": "STEP_UP",
+      "evidence_aware_latency_us": 15.54,
+      "evidence_aware_matches_expectation": true,
+      "evidence_aware_reason_codes": [
+        "EVIDENCE_PROVENANCE_DOWNGRADED",
+        "CLIENT_ASSERTED_SIGNAL_CHANGED",
+        "NO_VALIDATED_STRONG_SIGNAL_FOR_REVOCATION"
+      ],
+      "expected_policy_outcome": "STEP_UP",
+      "fixed_weight_decision": "REVOKE",
+      "fixed_weight_latency_us": 3.0,
+      "fixed_weight_matches_expectation": false,
+      "fixed_weight_score": 0.7,
+      "group": "expected_step_up",
+      "provenance_downgraded_signals": [
+        "ip"
+      ],
+      "sensitivity": "normal"
+    },
+    {
+      "case": "validated_ip_and_browser_change",
+      "evidence_aware_decision": "REVOKE",
+      "evidence_aware_latency_us": 15.5,
+      "evidence_aware_matches_expectation": true,
+      "evidence_aware_reason_codes": [
+        "CLIENT_ASSERTED_SIGNAL_CHANGED",
+        "VALIDATED_STRONG_SIGNAL_AND_POLICY_THRESHOLD"
+      ],
+      "expected_policy_outcome": "REVOKE",
+      "fixed_weight_decision": "REVOKE",
+      "fixed_weight_latency_us": 2.96,
+      "fixed_weight_matches_expectation": true,
+      "fixed_weight_score": 0.7,
+      "group": "expected_revoke",
+      "provenance_downgraded_signals": [],
+      "sensitivity": "normal"
+    },
+    {
+      "case": "stale_ip_on_critical_action",
+      "evidence_aware_decision": "RESTRICT",
+      "evidence_aware_latency_us": 19.0,
+      "evidence_aware_matches_expectation": true,
+      "evidence_aware_reason_codes": [
+        "EVIDENCE_MISSING_OR_STALE",
+        "CRITICAL_ACTION_EVIDENCE_REQUIREMENT_NOT_MET"
+      ],
+      "expected_policy_outcome": "RESTRICT",
+      "fixed_weight_decision": "ALLOW",
+      "fixed_weight_latency_us": 2.83,
+      "fixed_weight_matches_expectation": false,
+      "fixed_weight_score": 0.0,
+      "group": "expected_restrict",
+      "provenance_downgraded_signals": [],
+      "sensitivity": "critical"
+    },
+    {
+      "case": "missing_browser_on_critical_action",
+      "evidence_aware_decision": "RESTRICT",
+      "evidence_aware_latency_us": 15.75,
+      "evidence_aware_matches_expectation": true,
+      "evidence_aware_reason_codes": [
+        "EVIDENCE_MISSING_OR_STALE",
+        "CRITICAL_ACTION_EVIDENCE_REQUIREMENT_NOT_MET"
+      ],
+      "expected_policy_outcome": "RESTRICT",
+      "fixed_weight_decision": "ALLOW",
+      "fixed_weight_latency_us": 3.83,
+      "fixed_weight_matches_expectation": false,
+      "fixed_weight_score": 0.0,
+      "group": "expected_restrict",
+      "provenance_downgraded_signals": [],
+      "sensitivity": "critical"
+    },
+    {
+      "case": "bare_validated_flag_cannot_revoke",
+      "evidence_aware_decision": "STEP_UP",
+      "evidence_aware_latency_us": 17.79,
+      "evidence_aware_matches_expectation": true,
+      "evidence_aware_reason_codes": [
+        "VALIDATION_DETAILS_MISSING",
+        "EVIDENCE_PROVENANCE_DOWNGRADED",
+        "EVIDENCE_MISSING_OR_STALE",
+        "CLIENT_ASSERTED_SIGNAL_CHANGED"
+      ],
+      "expected_policy_outcome": "STEP_UP",
+      "fixed_weight_decision": "REVOKE",
+      "fixed_weight_latency_us": 4.13,
+      "fixed_weight_matches_expectation": false,
+      "fixed_weight_score": 0.7,
+      "group": "expected_step_up",
+      "provenance_downgraded_signals": [
+        "ip"
+      ],
+      "sensitivity": "normal"
+    },
+    {
+      "case": "provenance_downgrade_on_critical_action",
+      "evidence_aware_decision": "RESTRICT",
+      "evidence_aware_latency_us": 16.04,
+      "evidence_aware_matches_expectation": true,
+      "evidence_aware_reason_codes": [
+        "EVIDENCE_PROVENANCE_DOWNGRADED",
+        "CRITICAL_ACTION_EVIDENCE_REQUIREMENT_NOT_MET"
+      ],
+      "expected_policy_outcome": "RESTRICT",
+      "fixed_weight_decision": "ALLOW",
+      "fixed_weight_latency_us": 3.0,
+      "fixed_weight_matches_expectation": false,
+      "fixed_weight_score": 0.0,
+      "group": "expected_restrict",
+      "provenance_downgraded_signals": [
+        "ip"
+      ],
+      "sensitivity": "critical"
+    }
+  ],
+  "comparison": {
+    "decisions_differ": 5,
+    "evidence_allow_expected_block": 0,
+    "fixed_allow_expected_block": 3,
+    "unnecessary_restrictions_delta": 0,
+    "unnecessary_revocations_delta": 2,
+    "unnecessary_step_ups_delta": 0,
+    "unsafe_grants_delta": 3
+  },
+  "dataset": null,
+  "evaluation_type": "controlled_policy_scenario_matrix",
+  "generated_at_utc": "2026-10-28T09:47:17.698756+00:00",
+  "interpretation": "This compares code behavior with explicit policy expectations on controlled inputs. It is not attack detection accuracy, a user study, or evidence of real-world security benefit. Measures reflect policy alignment against hand-authored scenarios, not wild telemetry.",
+  "labels_are": "hand-authored expected policy outcomes, not ground truth",
+  "latency_stats_microseconds": {
+    "evidence_aware_mean": 16.86,
+    "fixed_weight_mean": 3.57,
+    "overhead_microseconds": 13.29
+  },
+  "models_evaluated": false,
+  "policies": {
+    "evidence_aware": {
+      "average_latency_microseconds": 16.86,
+      "decision_counts": {
+        "ALLOW": 4,
+        "RESTRICT": 3,
+        "REVOKE": 1,
+        "STEP_UP": 6
+      },
+      "matches_hand_authored_expectations": 14,
+      "measures": {
+        "unnecessary_restrictions": 0,
+        "unnecessary_revocations": 0,
+        "unnecessary_step_ups": 0,
+        "unsafe_grants": 0
+      }
+    },
+    "fixed_weight": {
+      "average_latency_microseconds": 3.57,
+      "decision_counts": {
+        "ALLOW": 7,
+        "RESTRICT": 0,
+        "REVOKE": 3,
+        "STEP_UP": 4
+      },
+      "matches_hand_authored_expectations": 9,
+      "measures": {
+        "unnecessary_restrictions": 0,
+        "unnecessary_revocations": 2,
+        "unnecessary_step_ups": 0,
+        "unsafe_grants": 3
+      }
+    }
+  },
+  "scenario_count": 14,
+  "security_effectiveness_claim": false
+}

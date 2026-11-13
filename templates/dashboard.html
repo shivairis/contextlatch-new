@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="eyebrow"><span class="eyebrow-dot"></span> SECURITY OVERVIEW <span class="heading-separator">/</span> LIVE SESSION</div>
+    <h1>Session overview</h1>
+    <p class="page-subtitle">Review this session’s context and adaptive security decision.</p>
+  </div>
+  <div class="heading-actions">
+    <span class="live-badge"><i></i> SESSION ACTIVE</span>
+    <form method="post" action="{{ url_for('request_reauthentication') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="button button-primary" type="submit">Verify identity</button>
+    </form>
+    <a class="button button-secondary" href="{{ url_for('export_events') }}" aria-label="Export events; fresh authenticator verification may be required">Export events <span>↓</span></a>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="button button-secondary" type="submit">End session <span>↗</span></button>
+    </form>
+  </div>
+</div>
+
+<div class="demo-notice">
+  <span class="notice-icon">i</span>
+  <div>
+    <strong>Request evaluated by Flask · {{ result.decision|title }}</strong>
+    <span>
+      {% if result.changes %}
+        Changed signals: {{ result.changes|join(', ') }}. The decision below was calculated from this request’s observed context and the stored baseline.
+      {% else %}
+        All {{ result.signal_count }} configured signals match the stored baseline. Use <b>Verify identity</b> to run a real TOTP check, or make an actual request-context change in this browser to see the policy respond.
+      {% endif %}
+      This page shows this local demo session’s request data; it is not a production monitoring feed.
+    </span>
+  </div>
+</div>
+
+{% set network_status = network_intelligence.get('status', 'unavailable') %}
+<section class="network-context-card" aria-labelledby="network-context-title">
+  <div class="network-context-header">
+    <div>
+      <div class="panel-kicker">REQUEST NETWORK CONTEXT</div>
+      <h2 id="network-context-title">Network enrichment</h2>
+      <p>{% if network_status == 'cached' %}A prior IPWho.is result was reused from SessionLock’s SQLite cache; no new provider lookup was made for this request.{% elif network_status == 'live' %}A fresh IPWho.is lookup was made for this request and saved in SessionLock’s SQLite cache.{% elif network_status == 'stale cache' %}The provider result could not be refreshed, so SessionLock is showing an older cached record.{% elif network_status == 'local' %}Network details were read from the configured local MaxMind database.{% elif network_status == 'suppressed' %}External lookup was deliberately suppressed for this test-client request.{% elif network_status == 'disabled' %}Network enrichment is disabled; no external lookup is being performed.{% else %}No usable provider or local database record is available for this request.{% endif %}</p>
+    </div>
+    <span class="network-state state-{{ network_status|replace(' ', '-') }}">
+      <i></i>
+      {% if network_status == 'live' %}Fresh lookup
+      {% elif network_status == 'cached' %}Cached result
+      {% elif network_status == 'stale cache' %}Stale cached result
+      {% elif network_status == 'local' %}Local database
+      {% elif network_status == 'suppressed' %}Test lookup suppressed
+      {% elif network_status == 'disabled' %}Lookup disabled
+      {% else %}Unavailable{% endif %}
+    </span>
+  </div>
+
+  <div class="network-context-grid">
+    <article class="network-fact">
+      <span>REQUEST ADDRESS</span>
+      <code>{{ result.current.get('ip', 'Unavailable') }}</code>
+      <small>Remote address received by Flask</small>
+    </article>
+    <article class="network-fact">
+      <span>RESOLVED PUBLIC ADDRESS</span>
+      <code>{{ network_intelligence.get('network_ip', 'Unavailable') }}</code>
+      <small>{% if network_intelligence.get('host_egress', false) %}Application host egress{% else %}Address used for enrichment{% endif %}</small>
+    </article>
+    <article class="network-fact">
+      <span>COUNTRY</span>
+      <strong>{% if network_intelligence.get('country') not in [None, 'Unavailable', 'Unknown'] %}{{ network_intelligence.get('country_name', 'Unknown') }} ({{ network_intelligence.get('country') }}){% else %}Unavailable{% endif %}</strong>
+      <small>{{ network_intelligence.get('country_source', 'No country source') }}</small>
+    </article>
+    <article class="network-fact">
+      <span>NETWORK / ASN</span>
+      <strong>{% if network_intelligence.get('asn') not in [None, 'Unavailable', 'Unknown'] %}{{ network_intelligence.get('asn') }}{% else %}Unavailable{% endif %}</strong>
+      <small>{{ network_intelligence.get('organization', 'Unknown') }} · {{ network_intelligence.get('asn_source', 'No ASN source') }}</small>
+    </article>
+  </div>
+
+  {% if network_intelligence.get('host_egress', false) %}
+  <div class="network-scope-note"><span class="scope-icon">i</span><span><strong>Local request scope.</strong> Flask received a loopback or private address (such as 127.0.0.1). The country and ASN describe the public egress address IPWho.is sees for the app server; they do not identify the local address, prove a device identity, or establish anyone’s physical location.</span></div>
+  {% elif network_intelligence.get('country') not in [None, 'Unavailable', 'Unknown'] or network_intelligence.get('asn') not in [None, 'Unavailable', 'Unknown'] %}
+  <div class="network-scope-note"><span class="scope-icon">i</span><span><strong>Approximate network attribution.</strong> Country and ASN are provider/database estimates for the observed request address. They are not proof of a person’s identity or exact location; configured changes can trigger step-up.</span></div>
+  {% else %}
+  <div class="network-scope-note"><span class="scope-icon">i</span><span><strong>No network record available.</strong> SessionLock keeps the unresolved values unavailable; it does not infer a country or network.</span></div>
+  {% endif %}
+
+  <details class="network-method">
+    <summary>What “cached” means · sources and privacy</summary>
+    <div class="network-method-grid">
+      <div><span>LOOKUP STATUS</span><p>{% if network_status == 'cached' %}IPWho.is cache hit: a previous response was read from SQLite, so no new provider request was made. Country and ASN may each have a different source listed below their values.{% elif network_status == 'live' %}IPWho.is returned a fresh result for this lookup. The country and ASN source labels below identify the source actually used for each displayed field.{% elif network_status == 'stale cache' %}A previous IPWho.is response is being shown after a lookup failure or retry backoff. It may be older than the normal freshness window.{% elif network_status == 'local' %}The available result came from the configured local MaxMind database; no external lookup was needed for that value.{% elif network_status == 'suppressed' %}The request is from a test client, so external lookups are deliberately suppressed.{% elif network_status == 'disabled' %}Network enrichment is disabled; no country or ASN provider lookup is performed.{% else %}No usable network lookup result is available for this request.{% endif %}</p></div>
+      <div><span>CACHE POLICY</span><p>Fresh results are reused for up to 12 hours. During provider failures, an older saved result may be used for up to 7 days. A cached result is previously fetched data, not a newly observed location.</p></div>
+      <div><span>DATA SOURCE</span><p>Country source: {{ network_intelligence.get('country_source', 'Unavailable') }}. ASN source: {{ network_intelligence.get('asn_source', 'Unavailable') }}. The observed request address remains shown above for comparison with the session baseline.</p></div>
+      <div><span>IP PRIVACY</span><p>{% if network_intelligence.get('external_lookup_enabled', false) and network_intelligence.get('host_egress', false) %}For this local request, the loopback/private client address is not sent as a client IP. IPWho.is resolves the application host’s public egress address over HTTPS.{% elif network_intelligence.get('external_lookup_enabled', false) and network_status == 'cached' %}The observed public client IP was resolved previously; this cache hit did not send another lookup request. A fresh lookup sends that IP to IPWho.is over HTTPS.{% elif network_intelligence.get('external_lookup_enabled', false) %}A fresh public-client lookup sends the observed client IP to IPWho.is over HTTPS. A cache hit does not make another provider request.{% else %}External IP lookup is disabled. Any available country or ASN values come from configured local data sources.{% endif %} <a href="https://ipwhois.io/privacy" target="_blank" rel="noopener noreferrer">IPWho.is privacy policy</a></p></div>
+    </div>
+  </details>
+</section>
+
+<div class="session-meta-strip" aria-label="Session transport and export controls">
+  <article class="session-meta-item">
+    <span class="meta-indicator {{ 'meta-secure' if transport.startswith('HTTPS') else 'meta-local' }}"></span>
+    <div><span>APP TRANSPORT</span><strong>{{ transport }}</strong><small>{% if transport == 'HTTP' %}Local development connection; no TLS between this browser and Flask.{% elif transport.startswith('HTTPS') %}Transport reported by the server connection or trusted TLS middleware.{% else %}Transport signal observed by Flask.{% endif %}</small></div>
+  </article>
+  <article class="session-meta-item">
+    <span class="meta-indicator meta-step"></span>
+    <div><span>EVENT EXPORT</span><strong>Recent TOTP required</strong><small>Verification is required if the last check was over five minutes ago</small></div>
+  </article>
+</div>
+
+<section class="metric-grid" aria-label="Current session indicators">
+  <article class="metric-card">
+    <div class="metric-top"><span class="metric-label">CURRENT DECISION</span><span class="metric-icon decision-icon">✓</span></div>
+    <div class="metric-value metric-decision">{{ result.decision|title }}</div>
+    <div class="metric-note">Response for this request</div>
+    <div class="metric-bottom"><span class="mini-status status-{{ result.decision|lower }}"></span><span>{{ result.reason }}</span></div>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span class="metric-label">RISK CLASSIFICATION</span><span class="metric-icon risk-icon">⌁</span></div>
+    <div class="metric-value">{{ result.risk|title }}</div>
+    <div class="metric-note">Drift policy plus a local anomaly signal</div>
+    <div class="metric-bottom"><span class="risk-track"><i class="risk-fill risk-{{ result.risk|lower }}" style="width: {{ (result.score * 100)|round|int }}%"></i></span><span>{{ (result.score * 100)|round|int }} / 100</span></div>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span class="metric-label">CONTEXT DRIFT SCORE</span><span class="metric-icon drift-icon">⌁</span></div>
+    <div class="metric-value">{{ '%.2f'|format(result.score) }}<small> / 1.00</small></div>
+      <div class="metric-note">{% if result.familiar_signals %}Personalized score after verified variation{% else %}Weighted signal difference{% endif %}</div>
+    <div class="metric-bottom"><span class="metric-info-dot">i</span><span>{{ result.signal_count }} configured signals · observed {{ '%.2f'|format(result.observed_score) }}</span></div>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span class="metric-label">SIGNALS MATCHING</span><span class="metric-icon signal-icon">⌗</span></div>
+    <div class="metric-value">{{ result.signal_matches }}<small> / {{ result.signal_count }}</small></div>
+    <div class="metric-note">Compared on every protected request</div>
+    <div class="metric-bottom"><span class="signal-pair">{% for signal in result.signal_details %}<i class="{{ 'changed' if signal.changed else 'match' }}" title="{{ signal.label }}: {{ 'changed' if signal.changed else 'match' }}"></i>{% endfor %}</span><span>Observed context signals</span></div>
+  </article>
+</section>
+
+{% set ml = result.get('ml', {}) %}
+<section class="ml-profile-card ml-{{ ml.get('status', 'unavailable') }}" aria-labelledby="ml-profile-title">
+  <div class="ml-profile-header">
+    <div>
+      <div class="panel-kicker">ADAPTIVE BEHAVIOR · MACHINE LEARNING</div>
+      <h2 id="ml-profile-title">Request anomaly profile</h2>
+      <p>Isolation Forest compares this request with accepted observations from this account.</p>
+    </div>
+    <span class="ml-state"><i></i>{% if ml.get('status') == 'ready' %}Model active{% elif ml.get('status') == 'learning' %}Learning profile{% elif ml.get('status') == 'dependency_missing' %}Model dependency needed{% elif ml.get('status') == 'no_baseline' %}Waiting for baseline{% else %}Model unavailable{% endif %}</span>
+  </div>
+  <div class="ml-profile-body">
+    <div class="ml-profile-stat">
+      <span>TRAINING OBSERVATIONS</span>
+      <strong>{{ ml.get('sample_count', 0) }} <small>/ {{ ml.get('minimum_samples', 30) }} minimum</small></strong>
+      <div class="ml-progress"><i style="width: {{ [100, ((ml.get('sample_count', 0) / (ml.get('minimum_samples', 30) or 30)) * 100)|round|int]|min }}%"></i></div>
+    </div>
+    <div class="ml-profile-stat">
+      <span>REQUEST PROFILE RANK</span>
+      {% if ml.get('percentile') is not none %}<strong>{{ '%.1f'|format(ml.get('percentile')) }}<small> / 100</small></strong><small>Lower ranks are less typical of the training profile; this is not a probability.</small>
+      {% else %}<strong>Collecting</strong><small>The model waits for {{ ml.get('minimum_samples', 30) }} distinct observations before scoring.</small>{% endif %}
+    </div>
+    <div class="ml-profile-stat ml-features">
+      <span>FEATURES USED</span>
+      <p>Request time · weekday · route category · method · coarse browser and OS family · IP scope · transport · baseline-match flags</p>
+    </div>
+  </div>
+  {% if ml.get('status') == 'learning' %}
+  <div class="ml-profile-note"><strong>Learning phase.</strong> Current requests continue through the existing drift policy while SessionLock records accepted requests and authenticator-verified observations. Identical feature vectors are deduplicated, so repeatedly reloading the same page does not inflate the profile. The model does not issue decisions until the minimum count is reached.</div>
+  {% elif ml.get('status') == 'dependency_missing' %}
+  <div class="ml-profile-note"><strong>Model library not installed.</strong> The deterministic drift policy remains active. Install the project dependencies from the project virtual environment to enable Isolation Forest scoring.</div>
+  {% else %}
+  <div class="ml-profile-note"><strong>Safety boundary.</strong> A low profile rank can add a TOTP step-up to an otherwise allowed request. ML never lowers the drift score, overrides a revoke, or silently allows a request. The score is relative to this account’s local observations.</div>
+  {% endif %}
+</section>
+
+<div class="dashboard-columns">
+  <section class="panel context-panel" id="session-context">
+    <div class="panel-heading">
+      <div><div class="panel-kicker">SIGNAL COMPARISON</div><h2>Session context</h2><p>Captured baseline compared with this request.</p></div>
+      <span class="panel-icon">▤</span>
+    </div>
+    <div class="comparison-table">
+      <div class="comparison-head"><span>OBSERVED SIGNAL</span><span>CAPTURED BASELINE</span><span>CURRENT REQUEST</span></div>
+      {% for signal in result.signal_details %}
+      <div class="comparison-row">
+        <div class="signal-name">
+          <span class="signal-symbol">⌁</span>
+          <span><strong>{{ signal.label }}</strong>
+            <small>{% if signal.familiar %}Repeatedly verified variation · still requires fresh TOTP{% elif signal.requires_step_up %}Step-up policy trigger · not added to drift score{% else %}{{ (signal.weight * 100)|round|int }}% drift weight{% endif %}</small>
+          </span>
+        </div>
+        <code class="context-value">{{ signal.baseline }}</code>
+        <div class="current-value"><code class="context-value">{{ signal.current }}</code><span class="match-tag {% if signal.familiar %}tag-familiar{% elif signal.changed %}tag-change{% else %}tag-match{% endif %}">{% if signal.familiar %}VERIFIED VARIANCE{% elif signal.changed %}CHANGED{% else %}MATCH{% endif %}</span></div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="context-footnote"><span class="footnote-mark">i</span> After three successful TOTP checks for the same changed signal within 30 days, SessionLock treats it as familiar for score calculation. A familiar change still requires a fresh TOTP check; it never becomes silent access. IP and browser headers are context clues, not verified device identity.</div>
+  </section>
+
+  <section class="panel decision-panel">
+    <div class="panel-heading"><div><div class="panel-kicker">RISK-ADAPTIVE RESPONSE</div><h2>Decision policy</h2><p>Default score ranges; a configured policy can also require verification.</p></div><span class="panel-icon">⌁</span></div>
+    <div class="policy-list">
+      <div class="policy-row {{ 'policy-current allow-current' if result.decision == 'ALLOW' }}"><span class="policy-dot dot-allow"></span><div><strong>Allow</strong><small>Score below {{ '%.2f'|format(result.thresholds.allow_below) }}</small></div><span class="policy-chevron">{{ 'CURRENT' if result.decision == 'ALLOW' else '›' }}</span></div>
+      <div class="policy-row {{ 'policy-current step-current' if result.decision == 'STEP_UP' }}"><span class="policy-dot dot-step"></span><div><strong>Step-up</strong><small>{{ '%.2f'|format(result.thresholds.allow_below) }} to below {{ '%.2f'|format(result.thresholds.step_up_below) }}, or a configured policy trigger</small></div><span class="policy-chevron">{{ 'CURRENT' if result.decision == 'STEP_UP' else '›' }}</span></div>
+      <div class="policy-row {{ 'policy-current revoke-current' if result.decision == 'REVOKE' }}"><span class="policy-dot dot-revoke"></span><div><strong>Revoke</strong><small>Score {{ '%.2f'|format(result.thresholds.step_up_below) }} or higher; session ends</small></div><span class="policy-chevron">{{ 'CURRENT' if result.decision == 'REVOKE' else '›' }}</span></div>
+    </div>
+    <div class="threshold-scale"><div><span>0.00</span><span>{{ '%.2f'|format(result.thresholds.allow_below) }}</span><span>{{ '%.2f'|format(result.thresholds.step_up_below) }}</span><span>1.00</span></div><div class="threshold-bar" style="background:linear-gradient(90deg,#44ae91 0 {{ result.thresholds.allow_below * 100 }}%,#e0ad50 {{ result.thresholds.allow_below * 100 }}% {{ result.thresholds.step_up_below * 100 }}%,#d46769 {{ result.thresholds.step_up_below * 100 }}%)"><i style="left:{{ result.thresholds.allow_below * 100 }}%"></i><i style="left:{{ result.thresholds.step_up_below * 100 }}%"></i><i style="left:100%"></i></div><span class="threshold-caption">Current score <b>{{ '%.2f'|format(result.score) }}</b></span></div>
+  </section>
+</div>
+
+<section class="panel timeline-panel" id="event-timeline">
+  <div class="panel-heading timeline-heading"><div><div class="panel-kicker">SESSION ACTIVITY</div><h2>Event timeline</h2><p>Events recorded during this local demo session.</p></div><span class="event-count">{{ events|length }} EVENTS</span></div>
+  {% if events %}
+  <div class="timeline">
+    {% for event in events %}
+    <div class="timeline-item"><span class="timeline-marker tone-{{ event.tone }}">{% if event.tone == 'allow' %}✓{% elif event.tone == 'step' %}!{% elif event.tone == 'revoke' %}×{% else %}⌖{% endif %}</span><div class="timeline-copy"><strong>{{ event.title }}</strong><span>{{ event.detail }}</span></div><time>{{ event.time }}</time></div>
+    {% endfor %}
+  </div>
+  {% else %}<div class="empty-state">No events have been recorded for this session.</div>{% endif %}
+</section>
+<div class="prototype-foot"><span class="prototype-foot-icon">i</span><span><strong>Local demo scope</strong> This page reflects requests received by the local Flask app and decisions stored in SQLite. Country and ASN are approximate network attribution; the Network enrichment panel explains the lookup scope, cache, and IP privacy.</span></div>
+{% endblock %}

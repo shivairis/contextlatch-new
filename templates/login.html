@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f7fa"><title>Sign in · SessionLock</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body class="login-page">
+  <main class="login-shell">
+    <section class="login-story">
+      <a class="brand brand-light" href="/" aria-label="SessionLock home"><span class="brand-mark">S</span><span>Session<span class="brand-weight">Lock</span></span></a>
+      <div class="story-copy">
+        <div class="eyebrow eyebrow-light"><span class="eyebrow-dot"></span> CONTINUOUS SESSION SECURITY</div>
+        <h1>Trust every<br>request. <span>Verify</span><br>every change.</h1>
+        <p>SessionLock starts watching after a two-factor sign-in, then responds when protected request context changes.</p>
+      </div>
+      <div class="flow-card">
+        <div class="flow-heading"><span>HOW SESSIONLOCK WORKS</span><span class="flow-demo">LOCAL DEMO</span></div>
+        <div class="flow-step"><span class="flow-index">01</span><div><strong>Capture a baseline</strong><small>Record browser and network context at sign-in</small></div><span class="flow-check">✓</span></div>
+        <div class="flow-line"></div>
+        <div class="flow-step"><span class="flow-index">02</span><div><strong>Check each request</strong><small>Compare current signals with the baseline</small></div><span class="flow-check">✓</span></div>
+        <div class="flow-line"></div>
+        <div class="flow-step"><span class="flow-index">03</span><div><strong>Adapt the response</strong><small>Allow, request step-up, or revoke</small></div><span class="flow-check">✓</span></div>
+      </div>
+      <div class="story-footer"><span>SESSIONLOCK PROTOTYPE</span><span>LOCAL ENVIRONMENT · DEMO DATA</span></div>
+    </section>
+    <section class="login-panel">
+      <div class="login-mobile-brand"><a class="brand" href="/"><span class="brand-mark">S</span><span>Session<span class="brand-weight">Lock</span></span></a></div>
+      <div class="login-form-wrap">
+        <div class="login-kicker">SECURE WORKSPACE</div>
+        <h2>Welcome back</h2>
+        <p class="login-subtitle">Sign in to open your protected demo session.</p>
+        {% if error %}<div class="form-error" role="alert">{{ error }}</div>{% endif %}
+        {% if expired == 'idle' %}<div class="form-error" role="status">Your session ended after the configured inactivity limit. Sign in to start a new session.</div>{% elif expired == 'maximum' %}<div class="form-error" role="status">Your session reached its maximum lifetime. Sign in to start a new session.</div>{% endif %}
+        <form method="post" class="login-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label for="username">Username</label>
+          <div class="input-wrap"><span class="input-icon">◎</span><input id="username" name="username" autocomplete="username" placeholder="Enter your username" required autofocus></div>
+          <div class="label-row"><label for="password">Password</label><span class="form-hint">LOCAL DEMO ACCOUNT</span></div>
+          <div class="input-wrap"><span class="input-icon">⌑</span><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="reveal-button" type="button" id="reveal-password" aria-label="Show password">Show</button></div>
+          <button class="button button-primary login-submit" type="submit">Sign in <span>→</span></button>
+        </form>
+        {% if show_demo_credentials %}<div class="demo-credentials"><div class="demo-icon">i</div><div><strong>Demo access</strong><p>Username <code>{{ demo_username }}</code> <span>·</span> Password <code>admin123</code></p></div></div>{% else %}<div class="demo-credentials"><div class="demo-icon">i</div><div><strong>Local credentials configured</strong><p>This app is using values from its environment.</p></div></div>{% endif %}
+        {% if show_totp_setup %}<div class="demo-credentials totp-setup"><div class="demo-icon">2</div><div><strong>Authenticator for sign-in and step-up</strong><p>Add this local setup key to an authenticator app as a time-based one-time password:</p><code>{{ totp_secret }}</code></div></div>{% endif %}
+        <div class="login-assurance"><span class="lock-icon">▣</span> {% if show_totp_setup %}Demo credentials and authenticator are local to this prototype.{% else %}Authenticator provisioning is managed by the deployment administrator.{% endif %}</div>
+      </div>
+      <footer class="login-footer"><span>© SessionLock · Prototype</span><span>Designed for local evaluation</span></footer>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

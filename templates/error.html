@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Request could not be verified{% endblock %}
+{% block content %}
+<section class="panel stepup-card">
+  <div class="stepup-symbol">!</div>
+  <div class="panel-kicker">REQUEST PROTECTION</div>
+  <h2>This form could not be verified</h2>
+  <p>{{ message }}</p>
+  <div class="stepup-actions"><a class="button button-primary" href="{{ url_for('dashboard') if session.get('authenticated') else url_for('login') }}">Return to SessionLock <span>→</span></a></div>
+</section>
+{% endblock %}

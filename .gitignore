@@ -1,0 +1,34 @@
+venv/
+web/node_modules/
+web/dist/
+web/.tsbuildinfo
+web/tsconfig.tsbuildinfo
+**/__pycache__/
+*.py[cod]
+**/instance/
+.env
+.env.*
+!.env.example
+cookies*.txt
+*.sqlite3
+*.sqlite3-*
+*.db
+build/
+dist/
+*.egg-info/
+*.mmdb
+research/data/
+data/
+.DS_Store
+
+# Local dependencies and credentials
+node_modules/
+**/node_modules/
+*.pem
+*.key
+
+# Local backups and unrelated workspace
+*.bak
+*.bak[0-9]
+server.log
+studypilot/

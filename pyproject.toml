@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "contextlatch-session-middleware"
+version = "0.4.0"
+description = "Application-level session context middleware for Starlette and FastAPI"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "starlette>=0.37,<1",
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.30,<1",
+    "scikit-learn>=1.6,<1.7",
+    "httpx>=0.27,<1",
+    "SQLAlchemy>=2.0,<3",
+    "alembic>=1.13,<2",
+    "webauthn>=2.7.1,<3",
+]
+
+[project.optional-dependencies]
+app = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1", "scikit-learn>=1.6,<1.7", "httpx>=0.27,<1", "SQLAlchemy>=2.0,<3", "alembic>=1.13,<2", "webauthn>=2.7.1,<3"]
+fastapi = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1"]
+flask = ["Flask>=2.2,<4"]
+dev = ["pytest>=8,<9", "httpx>=0.27,<1", "ruff>=0.6,<1", "build>=1.2,<2"]
+production = ["uvicorn[standard]>=0.30,<1", "psycopg[binary]>=3.2,<4"]
+geoip = [
+    "geoip2>=5.1,<5.2; python_version < '3.10'",
+    "geoip2>=5.3,<6; python_version >= '3.10'",
+]
+
+[tool.setuptools]
+packages = ["contextlatch", "contextlatch_core"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+pythonpath = ["."]
+

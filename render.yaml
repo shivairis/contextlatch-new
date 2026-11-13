@@ -1,0 +1,70 @@
+services:
+  - type: web
+    name: contextlatch
+    runtime: python
+    plan: free
+    buildCommand: |
+      set -e
+      python -m pip install --upgrade pip
+      pip install -r requirements.txt
+      cd web
+      npm ci
+      npm run build
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: CONTEXTLATCH_ENV
+        value: production
+      - key: CONTEXTLATCH_TLS_TERMINATED
+        value: "1"
+      - key: CONTEXTLATCH_ALLOWED_HOSTS
+        value: localhost,127.0.0.1,contextlatch.onrender.com
+      - key: CONTEXTLATCH_DATABASE_URL
+        sync: false
+      - key: CONTEXTLATCH_SECRET_KEY
+        generateValue: true
+      - key: CONTEXTLATCH_USERNAME
+        sync: false
+      - key: CONTEXTLATCH_PASSWORD
+        sync: false
+      - key: CONTEXTLATCH_TOTP_SECRET
+        sync: false
+  - type: web
+    name: contextlatch-education-portal
+    runtime: python
+    plan: starter
+    buildCommand: |
+      set -e
+      python -m pip install --upgrade pip
+      pip install -r requirements.txt
+    startCommand: uvicorn examples.education_portal:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    disk:
+      name: education-portal-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: CONTEXTLATCH_CONTROL_URL
+        value: https://contextlatch.onrender.com
+      - key: CONTEXTLATCH_APP_ID
+        sync: false
+      - key: CONTEXTLATCH_APP_KEY
+        sync: false
+      - key: CONTEXTLATCH_EDU_DATABASE
+        value: /var/data/education-portal.sqlite3
+      - key: CONTEXTLATCH_EDU_USERNAME
+        sync: false
+      - key: CONTEXTLATCH_EDU_PASSWORD
+        sync: false
+      - key: CONTEXTLATCH_EDU_TOTP_SECRET
+        sync: false
+      - key: CONTEXTLATCH_EDU_COOKIE_KEY
+        generateValue: true
+      - key: CONTEXTLATCH_EDU_ADMIN_USERNAME
+        sync: false
+      - key: CONTEXTLATCH_EDU_ADMIN_PASSWORD
+        sync: false
+      - key: CONTEXTLATCH_EDU_ADMIN_TOTP_SECRET
+        sync: false
+      - key: CONTEXTLATCH_EDU_HTTPS
+        value: "1"

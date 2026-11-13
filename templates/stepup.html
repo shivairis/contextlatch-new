@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Verification required{% endblock %}
+{% block content %}
+{% set sensitive_action = result.challenge_type == 'sensitive_action' %}
+<div class="page-heading">
+  <div>
+    <div class="eyebrow"><span class="eyebrow-dot amber-dot"></span> SESSIONLOCK <span class="heading-separator">/</span> {% if result.manual %}IDENTITY CHECK{% elif sensitive_action %}PROTECTED ACTION{% else %}STEP-UP REQUIRED{% endif %}</div>
+    <h1>{% if result.manual %}Verify your identity{% elif sensitive_action %}Verify before exporting{% else %}Verify this session{% endif %}</h1>
+    <p class="page-subtitle">
+      {% if result.manual %}You requested an authenticator check from the protected application.{% elif sensitive_action %}Exporting the session event log requires a recent authenticator check.{% else %}A protected request changed observed context and requires verification.{% endif %}
+    </p>
+  </div>
+  <div class="heading-actions"><span class="live-badge live-warning"><i></i> VERIFICATION REQUIRED</span></div>
+</div>
+
+<div class="demo-notice">
+  <span class="notice-icon">i</span>
+  <div><strong>Local authenticator check</strong><span>Enter the current six-digit code from the authenticator app set up on the sign-in page. The submitted code is validated by Flask and is not saved in the event log.</span></div>
+</div>
+
+<section class="panel stepup-card">
+  <div class="stepup-symbol">!</div>
+  <div class="panel-kicker">{% if result.manual %}APPLICATION AUTHENTICATOR CHECK{% elif sensitive_action %}SENSITIVE ACTION CHECK{% else %}ADAPTIVE SESSION CHECK{% endif %}</div>
+  <h2>{% if result.manual %}Enter your authenticator code{% elif sensitive_action %}Confirm before downloading the event log{% else %}Additional verification required{% endif %}</h2>
+  <p>
+    {% if result.manual %}
+      This app validates the current six-digit code with its local TOTP secret. After successful verification, it refreshes the session baseline.
+    {% elif sensitive_action %}
+      {{ result.reason }} After successful verification, SessionLock will return you to the event export and provide the CSV.
+    {% else %}
+      {{ result.reason }} After successful verification, SessionLock refreshes the session baseline and returns you to the protected page.
+    {% endif %}
+  </p>
+  {% if not result.manual %}
+  <div class="stepup-score"><div><span>DRIFT SCORE</span><strong>{{ '%.2f'|format(result.score) }} <small>/ 1.00</small></strong></div><span class="risk-pill pill-medium">{{ result.risk }} RISK</span></div>
+  {% if result.changes %}<div class="stepup-changes">{% for change in result.changes %}<span><i>!</i>{{ change }}</span>{% endfor %}</div>{% endif %}
+  {% else %}
+  <div class="verification-summary"><strong>Real verification request</strong><span>The code is checked by the Flask backend and is never written to the event log.</span></div>
+  {% endif %}
+  {% if error %}<div class="form-error stepup-error" role="alert">{{ error }}</div>{% endif %}
+  <form class="stepup-form" method="post" action="{{ url_for('verify_step_up') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="code">6-digit authenticator code</label>
+    <input class="stepup-input" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus>
+    <button class="button button-primary login-submit" type="submit">Verify code and continue <span>→</span></button>
+  </form>
+  <div class="stepup-actions"><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-quiet" type="submit">End this session</button></form></div>
+</section>
+
+<section class="panel timeline-panel" id="event-timeline">
+  <div class="panel-heading timeline-heading"><div><div class="panel-kicker">SESSION ACTIVITY</div><h2>Event timeline</h2><p>Events recorded during this local demo session.</p></div><span class="event-count">{{ events|length }} EVENTS</span></div>
+  <div class="timeline">
+    {% for event in events %}
+    <div class="timeline-item"><span class="timeline-marker tone-{{ event.tone }}">{% if event.tone == 'allow' %}✓{% elif event.tone == 'step' %}!{% elif event.tone == 'revoke' %}×{% else %}⌖{% endif %}</span><div class="timeline-copy"><strong>{{ event.title }}</strong><span>{{ event.detail }}</span></div><time>{{ event.time }}</time></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

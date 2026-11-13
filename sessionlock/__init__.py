@@ -31,22 +31,37 @@ except ImportError:
     FastAPISessionLock = None
 
 # Core evidence & policy
-from .core.collector import EvidenceCollector
-from .core.evidence import (
-    EvidenceItem,
-    ProvenanceCategory,
-    SignalContext,
-    ValidationStatus,
-)
-from .core.policy import (
-    Decision,
-    DecisionResult,
-    EvidenceAwarePolicyEngine,
-    PolicyConfig,
-    ReasonCode,
-    RiskTier,
-)
-from .core.sensitivity import ActionSensitivity, parse_sensitivity
+try:
+    from .core.collector import EvidenceCollector
+    from .core.evidence import (
+        EvidenceItem,
+        ProvenanceCategory,
+        SignalContext,
+        ValidationStatus,
+    )
+    from .core.policy import (
+        Decision,
+        DecisionResult,
+        EvidenceAwarePolicyEngine,
+        PolicyConfig,
+        ReasonCode,
+        RiskTier,
+    )
+    from .core.sensitivity import ActionSensitivity, parse_sensitivity
+except ImportError:
+    EvidenceCollector = None
+    EvidenceItem = None
+    ProvenanceCategory = None
+    SignalContext = None
+    ValidationStatus = None
+    Decision = None
+    DecisionResult = None
+    EvidenceAwarePolicyEngine = None
+    PolicyConfig = None
+    ReasonCode = None
+    RiskTier = None
+    ActionSensitivity = None
+    parse_sensitivity = None
 
 # Storage
 from .storage import InMemorySessionStore, SQLiteSessionStore

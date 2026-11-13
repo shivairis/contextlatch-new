@@ -69,6 +69,7 @@ from .storage import InMemorySessionStore, SQLiteSessionStore
 # Advanced modules
 from .webauthn import (
     WebAuthnManager,
+    WebAuthnStore,
     RegisteredCredential as WebAuthnCredential,
     RegistrationChallenge,
     AuthenticationChallenge,
@@ -90,12 +91,20 @@ from .multitenant import (
     APIKey,
     APIKeyRole,
     Invitation,
-    OrganizationStore,
+    User,
+    MultiTenantStore,
+    TenantContext,
 )
 
 from .device_fingerprint import (
     DeviceFingerprinter,
+    DeviceFingerprintStore,
     DeviceFingerprint,
+    TLSFingerprint,
+    ClientHints,
+    CanvasFingerprint,
+    AudioFingerprint,
+    BehavioralBiometrics,
     FingerprintComponents,
     compute_ja3,
     compute_ja4,
@@ -105,24 +114,37 @@ from .device_fingerprint import (
 
 from .ml.behavioral_profiler import (
     BehavioralProfiler,
-    UserProfile,
+    BehavioralProfileStore,
+    BehavioralProfile,
     SessionFeatures,
     create_profiler,
 )
 
 from .threat_intel import (
+    ThreatIntelEngine,
     ThreatIntelligenceEngine,
     ThreatIntelConfig,
-    ThreatFinding,
-    ThreatSource,
-    create_threat_intel,
+    ThreatIndicator,
+    IPReputation,
+    ThreatCategory,
+    ThreatLevel,
+    AbuseIPDBProvider,
+    AlienVaultOTXProvider,
+    CustomFeedProvider,
+    TorExitNodeProvider,
+    VPNDetectionProvider,
+    create_default_engine,
 )
 
 from .adaptive_policy import (
     AdaptivePolicyEngine,
+    AdaptivePolicyStore,
     PolicyContext,
-    BanditArm,
-    ThompsonSamplingBandit,
+    PolicyAction,
+    PolicyDecision,
+    FeedbackType,
+    FeedbackEvent,
+    ThresholdBandit,
     create_adaptive_policy,
 )
 
@@ -130,18 +152,26 @@ from .ensemble_detector import (
     EnsembleAnomalyDetector,
     EnsembleConfig,
     ModelType,
+    ModelResult,
+    EnsembleResult,
     StatisticalDetector,
     IsolationForestDetector,
     LOFDetector,
     OneClassSVMDetector,
-    AutoencoderDetector,
+    BaseAnomalyModel,
     create_ensemble_detector,
 )
 
 from .explainable_ai import (
     Explainer,
     FeatureImportance,
+    Counterfactual,
     CounterfactualExplanation,
+    DecisionExplanation,
+    SHAPExplainer,
+    CounterfactualGenerator,
+    NaturalLanguageGenerator,
+    ExplainableAIDashboard,
     NaturalLanguageSummary,
     create_explainer,
 )
@@ -152,6 +182,7 @@ from .automl import (
     ModelType as AutoMLModelType,
     TrainingConfig,
     ModelMetrics,
+    TrainingResult,
     DriftReport,
     create_automl_pipeline,
 )
@@ -176,18 +207,22 @@ from .integrations import (
     SlackIntegration,
     TeamsIntegration,
     JiraIntegration,
+    IntegrationBase,
     create_integration_manager,
 )
 
 from .config import (
     ConfigManager,
     ConfigStore,
+    ConfigValidator,
     FeatureFlag,
     ConfigValue,
     Environment,
     ConfigScope,
     SecretsProvider,
     EnvironmentSecretsProvider,
+    VaultSecretsProvider,
+    AWSSecretsProvider,
     get_config_manager,
     init_config_manager,
 )
@@ -197,6 +232,7 @@ from .compliance import (
     DataSubject,
     ConsentRecord,
     AuditLogEntry,
+    DataProcessingRecord,
     DataSubjectRequest,
     BreachRecord,
     Regulation,
@@ -206,6 +242,14 @@ from .compliance import (
     DataProtectionImpactAssessment,
     create_compliance_engine,
 )
+
+from .anomaly import SessionAnomalyDetector, request_features
+from .geolocation import (
+    IPWhoNetworkResolver,
+    MaxMindCountryResolver,
+    MaxMindASNResolver,
+)
+from .storage import InMemorySessionStore, SQLiteSessionStore
 
 
 def load_or_create_local_secret_key(path: str, environment_variable: str) -> str:

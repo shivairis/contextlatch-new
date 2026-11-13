@@ -89,7 +89,6 @@ from .multitenant import (
     Permission,
     ROLE_PERMISSIONS,
     APIKey,
-    APIKeyRole,
     Invitation,
     User,
     MultiTenantStore,

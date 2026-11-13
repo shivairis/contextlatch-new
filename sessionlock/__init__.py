@@ -70,8 +70,15 @@ from .storage import InMemorySessionStore, SQLiteSessionStore
 from .webauthn import (
     WebAuthnManager,
     RegisteredCredential as WebAuthnCredential,
-    register_webauthn_credential,
-    authenticate_webauthn_credential,
+    RegistrationChallenge,
+    AuthenticationChallenge,
+    WebAuthnResult,
+    PublicKeyCredentialDescriptor,
+    AuthenticatorSelectionCriteria,
+    PublicKeyCredentialParameters,
+    AuthenticatorAttachment,
+    UserVerificationRequirement,
+    COSEKey,
 )
 
 from .multitenant import (

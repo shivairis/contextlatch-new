@@ -134,13 +134,10 @@ from .adaptive_policy import (
     FeedbackType,
     FeedbackEvent,
     ThresholdBandit,
-    create_adaptive_policy,
 )
 
 from .ensemble_detector import (
     EnsembleAnomalyDetector,
-    EnsembleConfig,
-    ModelType,
     ModelResult,
     EnsembleResult,
     StatisticalDetector,
@@ -152,17 +149,13 @@ from .ensemble_detector import (
 )
 
 from .explainable_ai import (
-    Explainer,
     FeatureImportance,
     Counterfactual,
-    CounterfactualExplanation,
     DecisionExplanation,
     SHAPExplainer,
     CounterfactualGenerator,
     NaturalLanguageGenerator,
     ExplainableAIDashboard,
-    NaturalLanguageSummary,
-    create_explainer,
 )
 
 from .automl import (
@@ -173,7 +166,6 @@ from .automl import (
     ModelMetrics,
     TrainingResult,
     DriftReport,
-    create_automl_pipeline,
 )
 
 from .analytics_api import (
@@ -181,7 +173,6 @@ from .analytics_api import (
     AnalyticsAPI,
     AnalyticsQuery,
     TimeSeriesPoint,
-    create_analytics_engine,
 )
 
 from .integrations import (
@@ -300,56 +291,83 @@ __all__ = [
     "EvidenceCollector",
     # WebAuthn / Passkeys
     "WebAuthnManager",
+    "WebAuthnStore",
     "WebAuthnCredential",
-    "register_webauthn_credential",
-    "authenticate_webauthn_credential",
+    "RegistrationChallenge",
+    "AuthenticationChallenge",
+    "WebAuthnResult",
+    "PublicKeyCredentialDescriptor",
+    "AuthenticatorSelectionCriteria",
+    "PublicKeyCredentialParameters",
+    "AuthenticatorAttachment",
+    "UserVerificationRequirement",
+    "COSEKey",
     # Multi-tenant
-    "OrganizationManager",
     "Organization",
+    "OrganizationMember",
+    "Role",
+    "Permission",
+    "ROLE_PERMISSIONS",
     "APIKey",
-    "APIKeyRole",
-    "Invitation",
-    "create_organization",
-    "get_organization",
+    "User",
+    "MultiTenantStore",
+    "TenantContext",
     # Device Fingerprinting
     "DeviceFingerprinter",
+    "DeviceFingerprintStore",
     "DeviceFingerprint",
-    "FingerprintComponents",
-    "compute_ja3",
-    "compute_ja4",
-    "canvas_fingerprint",
-    "audio_fingerprint",
+    "TLSFingerprint",
+    "ClientHints",
+    "CanvasFingerprint",
+    "AudioFingerprint",
+    "BehavioralBiometrics",
     # Behavioral Profiling
     "BehavioralProfiler",
-    "UserProfile",
-    "SessionFeatures",
-    "create_profiler",
+    "BehavioralProfileStore",
+    "BehavioralProfile",
     # Threat Intelligence
-    "ThreatIntelligenceEngine",
-    "ThreatIntelConfig",
-    "ThreatFinding",
-    "ThreatSource",
-    "create_threat_intel",
+    "ThreatIntelEngine",
+    "ThreatIndicator",
+    "IPReputation",
+    "ThreatCategory",
+    "ThreatLevel",
+    "AbuseIPDBProvider",
+    "AlienVaultOTXProvider",
+    "CustomFeedProvider",
+    "TorExitNodeProvider",
+    "VPNDetectionProvider",
+    "create_default_engine",
     # Adaptive Policy
     "AdaptivePolicyEngine",
+    "AdaptivePolicyStore",
     "PolicyContext",
-    "BanditArm",
-    "ThompsonSamplingBandit",
-    "create_adaptive_policy",
+    "PolicyAction",
+    "PolicyDecision",
+    "FeedbackType",
+    "FeedbackEvent",
+    "ThresholdBandit",
     # Ensemble Detection
     "EnsembleAnomalyDetector",
     "EnsembleConfig",
     "ModelType",
+    "ModelResult",
+    "EnsembleResult",
     "StatisticalDetector",
     "IsolationForestDetector",
     "LOFDetector",
     "OneClassSVMDetector",
-    "AutoencoderDetector",
+    "BaseAnomalyModel",
     "create_ensemble_detector",
     # Explainable AI
     "Explainer",
     "FeatureImportance",
+    "Counterfactual",
     "CounterfactualExplanation",
+    "DecisionExplanation",
+    "SHAPExplainer",
+    "CounterfactualGenerator",
+    "NaturalLanguageGenerator",
+    "ExplainableAIDashboard",
     "NaturalLanguageSummary",
     "create_explainer",
     # AutoML
@@ -358,6 +376,7 @@ __all__ = [
     "AutoMLModelType",
     "TrainingConfig",
     "ModelMetrics",
+    "TrainingResult",
     "DriftReport",
     "create_automl_pipeline",
     # Analytics
@@ -378,16 +397,20 @@ __all__ = [
     "SlackIntegration",
     "TeamsIntegration",
     "JiraIntegration",
+    "IntegrationBase",
     "create_integration_manager",
     # Configuration
     "ConfigManager",
     "ConfigStore",
+    "ConfigValidator",
     "FeatureFlag",
     "ConfigValue",
     "Environment",
     "ConfigScope",
     "SecretsProvider",
     "EnvironmentSecretsProvider",
+    "VaultSecretsProvider",
+    "AWSSecretsProvider",
     "get_config_manager",
     "init_config_manager",
     # Compliance
@@ -395,6 +418,7 @@ __all__ = [
     "DataSubject",
     "ConsentRecord",
     "AuditLogEntry",
+    "DataProcessingRecord",
     "DataSubjectRequest",
     "BreachRecord",
     "Regulation",
@@ -405,6 +429,12 @@ __all__ = [
     "create_compliance_engine",
     # Utilities
     "load_or_create_local_secret_key",
+    # Anomaly & Geolocation
+    "SessionAnomalyDetector",
+    "request_features",
+    "IPWhoNetworkResolver",
+    "MaxMindCountryResolver",
+    "MaxMindASNResolver",
 ]
 
 __version__ = "2.0.0"

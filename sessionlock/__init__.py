@@ -103,7 +103,6 @@ from .device_fingerprint import (
     CanvasFingerprint,
     AudioFingerprint,
     BehavioralBiometrics,
-    FingerprintComponents,
     compute_ja3,
     compute_ja4,
     canvas_fingerprint,

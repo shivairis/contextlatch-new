@@ -5,8 +5,8 @@ from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 import time
 
-# Import new modules
-from sessionlock.analytics_api import AnalyticsEngine, AnalyticsQuery, create_analytics_engine
+# Import new modules (only actual exports)
+from sessionlock.analytics_api import AnalyticsEngine, AnalyticsQuery
 from sessionlock.integrations import (
     IntegrationManager, SecurityEvent, EventCategory, EventSeverity,
     create_integration_manager
@@ -14,17 +14,21 @@ from sessionlock.integrations import (
 from sessionlock.config import get_config_manager, ConfigManager
 from sessionlock.compliance import (
     ComplianceEngine, DataSubject, ConsentRecord, DataSubjectRequest,
-    create_compliance_engine, Regulation, DataCategory, LegalBasis
+    Regulation, DataCategory, LegalBasis
 )
 from sessionlock.webauthn import WebAuthnManager
-from sessionlock.multitenant import OrganizationManager, Organization, APIKey, APIKeyRole
-from sessionlock.ensemble_detector import create_ensemble_detector, EnsembleConfig
-from sessionlock.explainable_ai import create_explainer
-from sessionlock.automl import create_automl_pipeline, ModelValidator
-from sessionlock.adaptive_policy import create_adaptive_policy
-from sessionlock.threat_intel import create_threat_intel
+from sessionlock.multitenant import Organization, APIKey, MultiTenantStore
+from sessionlock.ensemble_detector import EnsembleAnomalyDetector, create_ensemble_detector
+from sessionlock.explainable_ai import (
+    FeatureImportance, Counterfactual, DecisionExplanation,
+    SHAPExplainer, CounterfactualGenerator, NaturalLanguageGenerator,
+    ExplainableAIDashboard, create_explainer
+)
+from sessionlock.automl import AutoMLPipeline, ModelValidator
+from sessionlock.adaptive_policy import AdaptivePolicyEngine
+from sessionlock.threat_intel import ThreatIntelEngine, create_default_engine
 from sessionlock.device_fingerprint import DeviceFingerprinter
-from sessionlock.ml.behavioral_profiler import create_profiler
+from sessionlock.ml.behavioral_profiler import BehavioralProfiler
 
 from backend.main import _connect, _identity_session_factory, identity_service, DATABASE_URL, DB_PATH
 
@@ -36,7 +40,7 @@ _integration_manager = None
 _config_manager = None
 _compliance_engine = None
 _webauthn_manager = None
-_org_manager = None
+_org_store = None
 _ensemble_detector = None
 _explainer = None
 _automl = None
@@ -60,7 +64,7 @@ def get_analytics():
                 with _connect() as db:
                     rows = db.execute("SELECT * FROM cl_events ORDER BY event_id DESC LIMIT ?", (limit,)).fetchall()
                     return [dict(r) for r in rows]
-        _analytics_engine = create_analytics_engine(StorageWrapper())
+        _analytics_engine = AnalyticsEngine(StorageWrapper())
     return _analytics_engine
 
 
@@ -81,7 +85,7 @@ def get_config():
 def get_compliance():
     global _compliance_engine
     if _compliance_engine is None:
-        _compliance_engine = create_compliance_engine(str(DB_PATH.parent / "compliance"), "demo")
+        _compliance_engine = ComplianceEngine(str(DB_PATH.parent / "compliance"), "demo")
     return _compliance_engine
 
 
@@ -92,11 +96,11 @@ def get_webauthn():
     return _webauthn_manager
 
 
-def get_org_manager():
-    global _org_manager
-    if _org_manager is None:
-        _org_manager = OrganizationManager(str(DB_PATH))
-    return _org_manager
+def get_org_store():
+    global _org_store
+    if _org_store is None:
+        _org_store = MultiTenantStore(str(DB_PATH))
+    return _org_store
 
 
 # --- Analytics Endpoints ---
@@ -252,18 +256,18 @@ class CreateOrgBody(BaseModel):
 
 @router.post("/orgs")
 def create_org(body: CreateOrgBody):
-    om = get_org_manager()
-    org = om.create_organization(body.name, body.owner_email)
-    return {"organization_id": org.organization_id, "name": org.name}
+    store = get_org_store()
+    org = store.create_organization(body.name, body.owner_email)
+    return {"organization_id": org.id, "name": org.name}
 
 
 @router.get("/orgs/{org_id}")
 def get_org(org_id: str):
-    om = get_org_manager()
-    org = om.get_organization(org_id)
+    store = get_org_store()
+    org = store.get_organization(org_id)
     if not org:
         raise HTTPException(404, "Organization not found")
-    return {"organization_id": org.organization_id, "name": org.name, "owner_email": org.owner_email}
+    return {"organization_id": org.id, "name": org.name, "owner_email": org.owner_email}
 
 
 # --- ML/Ensemble Endpoints ---

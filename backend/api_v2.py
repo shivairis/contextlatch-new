@@ -22,7 +22,7 @@ from sessionlock.ensemble_detector import EnsembleAnomalyDetector, create_ensemb
 from sessionlock.explainable_ai import (
     FeatureImportance, Counterfactual, DecisionExplanation,
     SHAPExplainer, CounterfactualGenerator, NaturalLanguageGenerator,
-    ExplainableAIDashboard, create_explainer
+    ExplainableAIDashboard
 )
 from sessionlock.automl import AutoMLPipeline, ModelValidator
 from sessionlock.adaptive_policy import AdaptivePolicyEngine

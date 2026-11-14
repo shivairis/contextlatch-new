@@ -109,7 +109,6 @@ from .ml.behavioral_profiler import (
     BehavioralProfiler,
     BehavioralProfileStore,
     BehavioralProfile,
-    create_profiler,
 )
 
 from .threat_intel import (

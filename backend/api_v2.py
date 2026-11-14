@@ -290,6 +290,10 @@ async def test_integration(body: TestIntegrationBody):
 
 
 # --- Health/Version ---
+@router.get("/health")
+def health():
+    return {"status": "ok"}
+
 @router.get("/version")
 def version():
     return {"version": "2.0.0", "codename": "ContextLatch", "modules": 16}

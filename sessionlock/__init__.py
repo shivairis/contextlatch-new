@@ -113,7 +113,6 @@ from .ml.behavioral_profiler import (
 
 from .threat_intel import (
     ThreatIntelEngine,
-    ThreatIntelConfig,
     ThreatIndicator,
     IPReputation,
     ThreatCategory,

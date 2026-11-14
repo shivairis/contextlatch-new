@@ -220,7 +220,6 @@ from .compliance import (
     LegalBasis,
     AuditAction,
     DataProtectionImpactAssessment,
-    create_compliance_engine,
 )
 
 from .anomaly import SessionAnomalyDetector, request_features

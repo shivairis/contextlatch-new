@@ -96,7 +96,7 @@ except ModuleNotFoundError:
         discouraged = "discouraged"
 
 from attack_lab.app import run_configured_scenario
-from backend.db import _resolve_database_url, get_session, get_session_factory, init_db
+from backend.storage import connect_postgres, connect_sqlite, database_engine, database_error_types
 from backend.iam_ueba_live import IAMUEBALiveScorer
 from backend.identity import (
     LOCKOUT_SECONDS,
@@ -734,8 +734,12 @@ _init_db()
 # users, memberships, roles, audit events, and rate limits. The existing
 # session/event/policy tables remain in the legacy raw-SQL store but now carry
 # a tenant_id column for tenant isolation.
-_identity_engine = init_db(_resolve_database_url())
-_identity_session_factory = get_session_factory(_identity_engine)
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
+_identity_database_url = DATABASE_URL if DATABASE_URL else f"sqlite:///{DB_PATH}"
+_identity_engine = create_engine(_identity_database_url, pool_pre_ping=True)
+_identity_session_factory = sessionmaker(bind=_identity_engine)
 identity_service = IdentityService(_identity_session_factory)
 
 # Ensure the legacy tables have tenant_id columns (idempotent migration).

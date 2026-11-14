@@ -9,7 +9,6 @@ from sqlalchemy import engine_from_config, pool
 from alembic import context
 
 from backend.models import Base
-from backend.db import _resolve_database_url
 
 
 config = context.config
@@ -21,7 +20,11 @@ target_metadata = Base.metadata
 
 
 def get_url() -> str:
-    return _resolve_database_url()
+    database_url = os.environ.get("CONTEXTLATCH_DATABASE_URL", "").strip()
+    if database_url:
+        return database_url
+    db_path = os.environ.get("CONTEXTLATCH_DATABASE", "instance/contextlatch.sqlite3")
+    return f"sqlite:///{db_path}"
 
 
 def run_migrations_offline() -> None:

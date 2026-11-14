@@ -736,10 +736,18 @@ _init_db()
 # a tenant_id column for tenant isolation.
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from alembic.config import Config
+from alembic import command
 
 _identity_database_url = DATABASE_URL if DATABASE_URL else f"sqlite:///{DB_PATH}"
 _identity_engine = create_engine(_identity_database_url, pool_pre_ping=True)
 _identity_session_factory = sessionmaker(bind=_identity_engine)
+
+# Run Alembic migrations on startup
+alembic_cfg = Config("backend/alembic.ini")
+alembic_cfg.set_main_option("sqlalchemy.url", _identity_database_url)
+command.upgrade(alembic_cfg, "head")
+
 identity_service = IdentityService(_identity_session_factory)
 
 # Ensure the legacy tables have tenant_id columns (idempotent migration).

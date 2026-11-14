@@ -103,10 +103,6 @@ from .device_fingerprint import (
     CanvasFingerprint,
     AudioFingerprint,
     BehavioralBiometrics,
-    compute_ja3,
-    compute_ja4,
-    canvas_fingerprint,
-    audio_fingerprint,
 )
 
 from .ml.behavioral_profiler import (

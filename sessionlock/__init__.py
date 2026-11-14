@@ -109,7 +109,6 @@ from .ml.behavioral_profiler import (
     BehavioralProfiler,
     BehavioralProfileStore,
     BehavioralProfile,
-    SessionFeatures,
     create_profiler,
 )
 

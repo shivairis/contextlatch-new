@@ -30,7 +30,7 @@ from sessionlock.threat_intel import ThreatIntelEngine, create_default_engine
 from sessionlock.device_fingerprint import DeviceFingerprinter
 from sessionlock.ml.behavioral_profiler import BehavioralProfiler
 
-from backend.main import _connect, _identity_session_factory, identity_service, DATABASE_URL, DB_PATH
+from backend.db import _connect, DB_PATH, DATABASE_URL
 
 router = APIRouter(prefix="/api/v2", tags=["ContextLatch v2"])
 
